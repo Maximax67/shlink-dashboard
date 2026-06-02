@@ -1,6 +1,8 @@
 FROM node:25.5-slim AS builder
 ARG VERSION="latest"
+ARG VITE_SHLINK_DASHBOARD_BASE_PATH=/
 ENV VERSION=${VERSION}
+ENV VITE_SHLINK_DASHBOARD_BASE_PATH=${VITE_SHLINK_DASHBOARD_BASE_PATH}
 
 # Install build tools in builder
 RUN apt-get update && apt-get install -y --no-install-recommends \

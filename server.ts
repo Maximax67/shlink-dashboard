@@ -1,8 +1,9 @@
 import { createRequestHandler } from '@react-router/express';
 import express from 'express';
 
-const { NODE_ENV, SHLINK_DASHBOARD_PORT = '3005' } = process.env;
+const { NODE_ENV, SHLINK_DASHBOARD_PORT = '3005', VITE_SHLINK_DASHBOARD_BASE_PATH = '' } = process.env;
 const isProd = NODE_ENV === 'production';
+const BASE_PATH = VITE_SHLINK_DASHBOARD_BASE_PATH.replace(/\/$/, '');
 
 const viteDevServer = isProd
   ? null
@@ -14,11 +15,12 @@ const viteDevServer = isProd
   );
 
 const app = express();
-app.use(
-  viteDevServer
-    ? viteDevServer.middlewares
-    : express.static('client'),
-);
+
+if (viteDevServer) {
+  app.use(viteDevServer.middlewares);
+} else {
+  app.use(BASE_PATH || '/', express.static('client'));
+}
 
 const build = viteDevServer
   ? () => viteDevServer.ssrLoadModule('virtual:react-router/server-build')

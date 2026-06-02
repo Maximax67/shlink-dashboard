@@ -5,6 +5,8 @@ import { requestQueryParam } from '../utils/request.server';
 import { CREDENTIALS_STRATEGY } from './auth.server';
 import type { SessionData, ShlinkSessionData } from './session-context';
 
+const BASE_PATH = (process.env.VITE_SHLINK_DASHBOARD_BASE_PATH || '').replace(/\/$/, '');
+
 /**
  * Wraps a SessionStorage and Authenticator to perform common authentication and session checking/commiting/destroying
  * operations
@@ -49,8 +51,10 @@ export class AuthHelper {
     }
 
     // Redirect logged-in users with a temp password to the change-password form, unless that's already the active route
-    if (sessionData?.tempPassword && new URL(request.url).pathname !== '/change-password') {
-      throw redirect('/change-password');
+    const { pathname } = new URL(request.url);
+    const changePasswordPath = '/change-password';
+    if (sessionData?.tempPassword && pathname !== `${BASE_PATH}${changePasswordPath}`) {
+      throw redirect(changePasswordPath);
     }
 
     return sessionData;

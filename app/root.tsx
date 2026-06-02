@@ -13,6 +13,8 @@ import type { RouteComponentProps } from './routes/types';
 import { SettingsService } from './settings/SettingsService.server';
 import './tailwind.css';
 
+const BASE_PATH = (import.meta.env.VITE_SHLINK_DASHBOARD_BASE_PATH || '').replace(/\/$/, '');
+
 export const middleware = [forkEmMiddleware];
 
 export async function loader(
@@ -21,7 +23,19 @@ export async function loader(
   authHelper: AuthHelper = serverContainer[AuthHelper.name],
 ) {
   const { pathname } = new URL(request.url);
-  const isPublicRoute = ['/login', '/logout'].includes(pathname);
+
+  let cleanPathname = BASE_PATH && pathname.startsWith(BASE_PATH)
+    ? pathname.slice(BASE_PATH.length)
+    : pathname;
+
+  if (!cleanPathname) {
+    cleanPathname = '/';
+  } else if (!cleanPathname.startsWith('/')) {
+    cleanPathname = `/${cleanPathname}`;
+  }
+
+  const isPublicRoute = ['/login', '/logout', '/'].includes(cleanPathname);
+
   const sessionData = await (isPublicRoute
     ? authHelper.getSession(request)
     // For non-public routes, redirect to login route
@@ -70,66 +84,33 @@ export default function App({ loaderData }: RouteComponentProps<Route.ComponentP
 
 export const links: LinksFunction = () => [
   // Standard favicons
-  { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
-  { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg', sizes: 'any' },
-  { rel: 'icon', type: 'image/png', href: '/favicon.png' },
-  { rel: 'icon', type: 'image/gif', href: '/favicon.gif' },
+  { rel: 'icon', type: 'image/x-icon', href: `${BASE_PATH}/favicon.ico` },
+  { rel: 'icon', type: 'image/svg+xml', href: `${BASE_PATH}/favicon.svg`, sizes: 'any' },
+  { rel: 'icon', type: 'image/png', href: `${BASE_PATH}/favicon.png` },
+  { rel: 'icon', type: 'image/gif', href: `${BASE_PATH}/favicon.gif` },
   // Apple Touch Icons
-  { rel: 'apple-touch-icon', sizes: '16x16', href: '/icons/icon-16x16.png' },
-  { rel: 'apple-touch-icon', sizes: '24x24', href: '/icons/icon-24x24.png' },
-  { rel: 'apple-touch-icon', sizes: '32x32', href: '/icons/icon-32x32.png' },
-  { rel: 'apple-touch-icon', sizes: '40x40', href: '/icons/icon-40x40.png' },
-  { rel: 'apple-touch-icon', sizes: '48x48', href: '/icons/icon-48x48.png' },
-  { rel: 'apple-touch-icon', sizes: '60x60', href: '/icons/icon-60x60.png' },
-  { rel: 'apple-touch-icon', sizes: '64x64', href: '/icons/icon-64x64.png' },
-  { rel: 'apple-touch-icon', sizes: '72x72', href: '/icons/icon-72x72.png' },
-  { rel: 'apple-touch-icon', sizes: '76x76', href: '/icons/icon-76x76.png' },
-  { rel: 'apple-touch-icon', sizes: '96x96', href: '/icons/icon-96x96.png' },
-  { rel: 'apple-touch-icon', sizes: '114x114', href: '/icons/icon-114x114.png' },
-  { rel: 'apple-touch-icon', sizes: '120x120', href: '/icons/icon-120x120.png' },
-  { rel: 'apple-touch-icon', sizes: '128x128', href: '/icons/icon-128x128.png' },
-  { rel: 'apple-touch-icon', sizes: '144x144', href: '/icons/icon-144x144.png' },
-  { rel: 'apple-touch-icon', sizes: '150x150', href: '/icons/icon-150x150.png' },
-  { rel: 'apple-touch-icon', sizes: '152x152', href: '/icons/icon-152x152.png' },
-  { rel: 'apple-touch-icon', sizes: '160x160', href: '/icons/icon-160x160.png' },
-  { rel: 'apple-touch-icon', sizes: '167x167', href: '/icons/icon-167x167.png' },
-  { rel: 'apple-touch-icon', sizes: '180x180', href: '/icons/icon-180x180.png' },
-  { rel: 'apple-touch-icon', sizes: '192x192', href: '/icons/icon-192x192.png' },
-  { rel: 'apple-touch-icon', sizes: '196x196', href: '/icons/icon-196x196.png' },
-  { rel: 'apple-touch-icon', sizes: '228x228', href: '/icons/icon-228x228.png' },
-  { rel: 'apple-touch-icon', sizes: '256x256', href: '/icons/icon-256x256.png' },
-  { rel: 'apple-touch-icon', sizes: '310x310', href: '/icons/icon-310x310.png' },
-  { rel: 'apple-touch-icon', sizes: '384x384', href: '/icons/icon-384x384.png' },
-  { rel: 'apple-touch-icon', sizes: '512x512', href: '/icons/icon-512x512.png' },
-  { rel: 'apple-touch-icon', sizes: '1024x1024', href: '/icons/icon-1024x1024.png' },
+  ...[
+    '16x16', '24x24', '32x32', '40x40', '48x48', '60x60', '64x64', '72x72',
+    '76x76', '96x96', '114x114', '120x120', '128x128', '144x144', '150x150',
+    '152x152', '160x160', '167x167', '180x180', '192x192', '196x196', '228x228',
+    '256x256', '310x310', '384x384', '512x512', '1024x1024',
+  ].map((size) => ({
+    rel: 'apple-touch-icon',
+    sizes: size,
+    href: `${BASE_PATH}/icons/icon-${size}.png`,
+  })),
   // Normal icons
-  { rel: 'icon', type: 'image/png', sizes: '1024x1024', href: '/icons/icon-1024x1024.png' },
-  { rel: 'icon', type: 'image/png', sizes: '512x512', href: '/icons/icon-512x512.png' },
-  { rel: 'icon', type: 'image/png', sizes: '384x384', href: '/icons/icon-384x384.png' },
-  { rel: 'icon', type: 'image/png', sizes: '310x310', href: '/icons/icon-310x310.png' },
-  { rel: 'icon', type: 'image/png', sizes: '256x256', href: '/icons/icon-256x256.png' },
-  { rel: 'icon', type: 'image/png', sizes: '228x228', href: '/icons/icon-228x228.png' },
-  { rel: 'icon', type: 'image/png', sizes: '196x196', href: '/icons/icon-196x196.png' },
-  { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/icons/icon-192x192.png' },
-  { rel: 'icon', type: 'image/png', sizes: '180x180', href: '/icons/icon-180x180.png' },
-  { rel: 'icon', type: 'image/png', sizes: '167x167', href: '/icons/icon-167x167.png' },
-  { rel: 'icon', type: 'image/png', sizes: '160x160', href: '/icons/icon-160x160.png' },
-  { rel: 'icon', type: 'image/png', sizes: '152x152', href: '/icons/icon-152x152.png' },
-  { rel: 'icon', type: 'image/png', sizes: '150x150', href: '/icons/icon-150x150.png' },
-  { rel: 'icon', type: 'image/png', sizes: '144x144', href: '/icons/icon-144x144.png' },
-  { rel: 'icon', type: 'image/png', sizes: '128x128', href: '/icons/icon-128x128.png' },
-  { rel: 'icon', type: 'image/png', sizes: '120x120', href: '/icons/icon-120x120.png' },
-  { rel: 'icon', type: 'image/png', sizes: '114x114', href: '/icons/icon-114x114.png' },
-  { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/icons/icon-96x96.png' },
-  { rel: 'icon', type: 'image/png', sizes: '76x76', href: '/icons/icon-76x76.png' },
-  { rel: 'icon', type: 'image/png', sizes: '72x72', href: '/icons/icon-72x72.png' },
-  { rel: 'icon', type: 'image/png', sizes: '64x64', href: '/icons/icon-64x64.png' },
-  { rel: 'icon', type: 'image/png', sizes: '60x60', href: '/icons/icon-60x60.png' },
-  { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/icons/icon-48x48.png' },
-  { rel: 'icon', type: 'image/png', sizes: '40x40', href: '/icons/icon-40x40.png' },
-  { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/icons/icon-32x32.png' },
-  { rel: 'icon', type: 'image/png', sizes: '24x24', href: '/icons/icon-24x24.png' },
-  { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/icons/icon-16x16.png' },
+  ...[
+    '1024x1024', '512x512', '384x384', '310x310', '256x256', '228x228',
+    '196x196', '192x192', '180x180', '167x167', '160x160', '152x152',
+    '150x150', '144x144', '128x128', '120x120', '114x114', '96x96',
+    '76x76', '72x72', '64x64', '60x60', '48x48', '40x40', '32x32', '24x24', '16x16',
+  ].map((size) => ({
+    rel: 'icon',
+    type: 'image/png',
+    sizes: size,
+    href: `${BASE_PATH}/icons/icon-${size}.png`,
+  })),
 ];
 
 export const meta: MetaFunction = () => [
@@ -137,10 +118,10 @@ export const meta: MetaFunction = () => [
   { name: 'viewport', content: 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no' },
   { name: 'theme-color', content: BRAND_COLOR_LM },
 
-  // MS icons
-  { name: 'msapplication-TileImage', content: '/icons/icon-144x144.png' },
-  { name: 'msapplication-square70x70logo', content: '/icons/icon-70x70.png' },
-  { name: 'msapplication-square144x144logo', content: '/icons/icon-144x144.png' },
-  { name: 'msapplication-square150x150logo', content: '/icons/icon-150x150.png' },
-  { name: 'msapplication-square310x310logo', content: '/icons/icon-310x310.png' },
+  // MS icons matching the subpath
+  { name: 'msapplication-TileImage', content: `${BASE_PATH}/icons/icon-144x144.png` },
+  { name: 'msapplication-square70x70logo', content: `${BASE_PATH}/icons/icon-70x70.png` },
+  { name: 'msapplication-square144x144logo', content: `${BASE_PATH}/icons/icon-144x144.png` },
+  { name: 'msapplication-square150x150logo', content: `${BASE_PATH}/icons/icon-150x150.png` },
+  { name: 'msapplication-square310x310logo', content: `${BASE_PATH}/icons/icon-310x310.png` },
 ];

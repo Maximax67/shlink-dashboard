@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
 import { defineConfig } from 'vitest/config';
 
+const BASE_PATH = process.env.VITE_SHLINK_DASHBOARD_BASE_PATH ?? '/';
+
 export default defineConfig({
   plugins: [
     // In a test env, load react plugin, not react router one
@@ -11,6 +13,7 @@ export default defineConfig({
     tailwindcss(),
   ],
 
+  base: BASE_PATH.endsWith('/') ? BASE_PATH : `${BASE_PATH}/`,
   build: {
     target: 'esnext',
   },

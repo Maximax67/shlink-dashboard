@@ -27,6 +27,8 @@ import type {
 
 type Fetch = typeof globalThis.fetch;
 
+const BASE_PATH = (import.meta.env.VITE_SHLINK_DASHBOARD_BASE_PATH || '').replace(/\/$/, '');
+
 export class ShlinkApiProxyClient implements ShlinkApiClient {
   readonly #serverId: string;
   readonly #fetch: Fetch;
@@ -153,7 +155,7 @@ export class ShlinkApiProxyClient implements ShlinkApiClient {
   }
 
   async #performRequest<T>(action: string, signal?: AbortSignal, ...args: unknown[]): Promise<T> {
-    const resp = await this.#fetch(`/server/${this.#serverId}/shlink-api/${action}`, {
+    const resp = await this.#fetch(`${BASE_PATH}/server/${this.#serverId}/shlink-api/${action}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
